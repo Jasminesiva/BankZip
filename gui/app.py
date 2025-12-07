@@ -184,17 +184,52 @@ class App(ctk.CTk):
         tab.grid_columnconfigure(0, weight=0)  # Labels don't expand
         tab.grid_columnconfigure(1, weight=1)  # Input fields expand
         tab.grid_columnconfigure(2, weight=0)  # Buttons stay fixed
-        tab.grid_rowconfigure(4, weight=1)  # Progress area can expand vertically
+        tab.grid_columnconfigure(3, weight=0)  # Auto-detect button
+        tab.grid_rowconfigure(5, weight=1)  # Progress area can expand vertically
         
-        # Bank Selection
+        # Bank Selection with Auto-Detect
         ctk.CTkLabel(tab, text="Select Bank:", font=ctk.CTkFont(size=12, weight="bold")).grid(
             row=0, column=0, padx=15, pady=12, sticky="w")
         self.bank_option_menu = ctk.CTkOptionMenu(tab, values=[
             "HDFC", "ICICI", "SBI", "Axis", "Kotak", "IDFC", "Bank of Maharashtra", 
             "Federal", "Equitas", "PNB", "Fino", "Slice", "Indian Post Payment Bank", 
             "KVB", "Indian Bank", "Canara", "Bandhan"
-        ], width=250)
-        self.bank_option_menu.grid(row=0, column=1, columnspan=2, padx=15, pady=12, sticky="ew")
+        ], width=200)
+        self.bank_option_menu.grid(row=0, column=1, padx=5, pady=12, sticky="ew")
+        
+        # Auto-Detect button
+        self.btn_auto_detect = ctk.CTkButton(tab, text="🔍 Auto-Detect", 
+                                            command=self.auto_detect_bank,
+                                            width=120, height=32,
+                                            fg_color="#2B7A0B", hover_color="#1f5708")
+        self.btn_auto_detect.grid(row=0, column=2, columnspan=2, padx=(5, 15), pady=12, sticky="e")
+        accessibility.create_tooltip(self.btn_auto_detect, "Automatically detect bank from PDF")
+        
+        # Recent Files dropdown
+        recent_frame = ctk.CTkFrame(tab, fg_color="transparent")
+        recent_frame.grid(row=1, column=0, columnspan=4, padx=15, pady=8, sticky="ew")
+        recent_frame.grid_columnconfigure(1, weight=1)
+        
+        ctk.CTkLabel(recent_frame, text="Recent:", font=ctk.CTkFont(size=11)).grid(
+            row=0, column=0, padx=(0, 10), sticky="w")
+        
+        self.recent_files_var = ctk.StringVar(value="No recent files")
+        self.recent_files_menu = ctk.CTkOptionMenu(recent_frame, 
+                                                   variable=self.recent_files_var,
+                                                   values=["No recent files"],
+                                                   command=self.load_recent_file,
+                                                   width=200)
+        self.recent_files_menu.grid(row=0, column=1, padx=5, sticky="ew")
+        
+        self.btn_clear_recent = ctk.CTkButton(recent_frame, text="🗑️ Clear", 
+                                             command=self.clear_recent_files,
+                                             width=80, height=28,
+                                             fg_color="transparent", border_width=1)
+        self.btn_clear_recent.grid(row=0, column=2, padx=5)
+        accessibility.create_tooltip(self.btn_clear_recent, "Clear recent files list")
+        
+        # Load recent files on startup
+        self.update_recent_files_menu()
         
         # Auto-Detect button (v1.1)
         self.btn_auto_detect = ctk.CTkButton(tab, text="🔍 Auto-Detect", 
