@@ -9,6 +9,9 @@ import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from utils import license, excel_merger, accessibility
+from utils.error_logger import get_error_logger
+from utils.recent_files import get_recent_files_manager
+from utils.bank_detector import get_bank_detector
 from backend import converter
 
 ctk.set_appearance_mode("System")
@@ -192,11 +195,44 @@ class App(ctk.CTk):
             "KVB", "Indian Bank", "Canara", "Bandhan"
         ], width=250)
         self.bank_option_menu.grid(row=0, column=1, columnspan=2, padx=15, pady=12, sticky="ew")
+        
+        # Auto-Detect button (v1.1)
+        self.btn_auto_detect = ctk.CTkButton(tab, text="🔍 Auto-Detect", 
+                                            command=self.auto_detect_bank,
+                                            width=120, height=32,
+                                            fg_color="#2B7A0B", hover_color="#1f5708")
+        self.btn_auto_detect.grid(row=0, column=3, padx=(5, 15), pady=12)
+        accessibility.create_tooltip(self.btn_auto_detect, "Automatically detect bank from PDF")
+        # Recent Files dropdown (v1.1)
+        recent_frame = ctk.CTkFrame(tab, fg_color="transparent")
+        recent_frame.grid(row=1, column=0, columnspan=4, padx=15, pady=8, sticky="ew")
+        recent_frame.grid_columnconfigure(1, weight=1)
+        
+        ctk.CTkLabel(recent_frame, text="Recent:", font=ctk.CTkFont(size=11)).grid(
+            row=0, column=0, padx=(0, 10), sticky="w")
+        
+        self.recent_files_var = ctk.StringVar(value="No recent files")
+        self.recent_files_menu = ctk.CTkOptionMenu(recent_frame, 
+                                                   variable=self.recent_files_var,
+                                                   values=["No recent files"],
+                                                   command=self.load_recent_file,
+                                                   width=200)
+        self.recent_files_menu.grid(row=0, column=1, padx=5, sticky="ew")
+        
+        self.btn_clear_recent = ctk.CTkButton(recent_frame, text="Clear", 
+                                             command=self.clear_recent_files,
+                                             width=80, height=28,
+                                             fg_color="transparent", border_width=1)
+        self.btn_clear_recent.grid(row=0, column=2, padx=5)
+        
+        # Load recent files
+        self.update_recent_files_menu()
+
 
         # File/Folder Selection
         self.radio_var = ctk.IntVar(value=0)
         radio_frame = ctk.CTkFrame(tab, fg_color="transparent")
-        radio_frame.grid(row=1, column=0, columnspan=3, padx=15, pady=8, sticky="w")
+        radio_frame.grid(row=2, column=0, columnspan=4, padx=15, pady=8, sticky="w")
         
         ctk.CTkRadioButton(radio_frame, text="Single File", variable=self.radio_var, value=0, 
                           command=self.toggle_input_mode).pack(side="left", padx=(0, 20))
@@ -205,27 +241,27 @@ class App(ctk.CTk):
 
         # Path entry - expands with window
         self.entry_path = ctk.CTkEntry(tab, placeholder_text="Select file or folder...", height=36)
-        self.entry_path.grid(row=2, column=0, columnspan=2, padx=15, pady=10, sticky="ew")
+        self.entry_path.grid(row=3, column=0, columnspan=2, padx=15, pady=10, sticky="ew")
         accessibility.create_tooltip(self.entry_path, "Path to PDF file or folder containing PDFs")
 
         browse_btn = ctk.CTkButton(tab, text="📁 Browse", command=self.browse_path, width=120, height=36)
-        browse_btn.grid(row=2, column=2, padx=(5, 15), pady=10, sticky="e")
+        browse_btn.grid(row=3, column=2, padx=(5, 15), pady=10, sticky="e")
         accessibility.create_tooltip(browse_btn, "Browse for files (Ctrl+O)")
 
         # Convert Button - expands horizontally
         self.btn_convert = ctk.CTkButton(tab, text="⚡ Convert to Excel", command=self.start_conversion, 
                                         height=50, font=ctk.CTkFont(size=16, weight="bold"),
                                         fg_color="#1f6aa5", hover_color="#174d7a")
-        self.btn_convert.grid(row=3, column=0, columnspan=3, padx=15, pady=20, sticky="ew")
+        self.btn_convert.grid(row=4, column=0, columnspan=4, padx=15, pady=20, sticky="ew")
         accessibility.create_tooltip(self.btn_convert, "Convert selected PDF(s) to Excel format")
 
         # Progress - expands horizontally
         self.progress_bar = ctk.CTkProgressBar(tab, height=20)
-        self.progress_bar.grid(row=4, column=0, columnspan=3, padx=15, pady=(10, 5), sticky="ew")
+        self.progress_bar.grid(row=5, column=0, columnspan=4, padx=15, pady=(10, 5), sticky="ew")
         self.progress_bar.set(0)
 
         self.label_status = ctk.CTkLabel(tab, text="Ready", font=ctk.CTkFont(size=11))
-        self.label_status.grid(row=5, column=0, columnspan=3, padx=15, pady=(0, 15))
+        self.label_status.grid(row=6, column=0, columnspan=4, padx=15, pady=(0, 15))
 
     def setup_merger_tab(self):
         """Setup Excel merger tab - Fully Responsive"""
@@ -468,6 +504,66 @@ For full license terms, see LICENSE.txt
         # Update trial status display if needed
         self.license_status = license.check_license()
         self.label_license.configure(text=self.license_status["message"])
+    
+    # === V1.1 FEATURE METHODS ===
+    def update_recent_files_menu(self):
+        """Update recent files dropdown"""
+        try:
+            recent_mgr = get_recent_files_manager()
+            recent_list = recent_mgr.get_display_list()
+            if recent_list:
+                values = [item["text"] for item in recent_list]
+                if hasattr(self, 'recent_files_menu'):
+                    self.recent_files_menu.configure(values=values)
+                    self.recent_files_var.set(values[0])
+                    self.recent_files_data = {item["text"]: item["data"] for item in recent_list}
+        except:
+            pass
+    
+    def load_recent_file(self, selection):
+        """Load selected recent file"""
+        if selection == "No recent files" or not hasattr(self, 'recent_files_data'):
+            return
+        if selection in self.recent_files_data:
+            data = self.recent_files_data[selection]
+            self.entry_path.delete(0, 'end')
+            self.entry_path.insert(0, data["file_path"])
+            self.bank_option_menu.set(data["bank"])
+    
+    def clear_recent_files(self):
+        """Clear recent files"""
+        recent_mgr = get_recent_files_manager()
+        recent_mgr.clear()
+        self.update_recent_files_menu()
+        messagebox.showinfo("Success", "Recent files cleared!")
+    
+    def auto_detect_bank(self):
+        """Auto-detect bank from PDF"""
+        pdf_path = self.entry_path.get().strip()
+        if not pdf_path or not os.path.exists(pdf_path):
+            messagebox.showwarning("Warning", "Please select a valid PDF file first.")
+            return
+        if hasattr(self, 'btn_auto_detect'):
+            self.btn_auto_detect.configure(text="🔍 Detecting...", state="disabled")
+        def detect():
+            try:
+                detector = get_bank_detector()
+                result = detector.detect_bank(pdf_path)
+                if result["bank"]:
+                    def update_ui():
+                        self.bank_option_menu.set(result["bank"])
+                        msg = f"✅ Detected: {result['bank']}\\n\\nConfidence: {result['confidence']}%"
+                        messagebox.showinfo("Bank Detected", msg)
+                        if hasattr(self, 'btn_auto_detect'):
+                            self.btn_auto_detect.configure(text="🔍 Auto-Detect", state="normal")
+                    self.after(0, update_ui)
+                else:
+                    self.after(0, lambda: messagebox.showinfo("Detection Failed", "Could not detect bank."))
+                    if hasattr(self, 'btn_auto_detect'):
+                        self.after(0, lambda: self.btn_auto_detect.configure(text="🔍 Auto-Detect", state="normal"))
+            except Exception as e:
+                self.after(0, lambda: messagebox.showerror("Error", f"Detection failed: {str(e)}"))
+        threading.Thread(target=detect, daemon=True).start()
 
 if __name__ == "__main__":
     app = App()
