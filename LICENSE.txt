@@ -1,0 +1,125 @@
+"""
+BankZip - PDF to Excel Converter
+Copyright (c) 2025 Sivaprakash A S. All Rights Reserved.
+
+PROPRIETARY SOFTWARE LICENSE AGREEMENT
+
+VERSION: 1.0.0
+RELEASE DATE: December 2025
+
+================================================================================
+INTELLECTUAL PROPERTY NOTICE
+================================================================================
+
+This software and all associated documentation files (the "Software") are the
+exclusive property of Sivaprakash A S ("Proprietor"). All rights, title, and
+interest in and to the Software, including all intellectual property rights,
+are and shall remain with the Proprietor.
+
+================================================================================
+LICENSE GRANT
+================================================================================
+
+Subject to the terms and conditions of this Agreement, the Proprietor grants
+you a limited, non-exclusive, non-transferable, revocable license to use the
+Software solely for your internal business purposes.
+
+TRIAL VERSION: Limited to 5 conversions for evaluation purposes.
+LICENSED VERSION: Unlimited conversions upon valid license key activation.
+
+================================================================================
+RESTRICTIONS
+================================================================================
+
+You may NOT:
+1. Reverse engineer, decompile, or disassemble the Software
+2. Modify, adapt, translate, or create derivative works
+3. Rent, lease, loan, sell, sublicense, or distribute the Software
+4. Remove or alter any proprietary notices or labels
+5. Use the Software for any unlawful purpose
+6. Share your license key with unauthorized parties
+
+================================================================================
+GOVERNMENT USE CLAUSE
+================================================================================
+
+If the Software is acquired by or on behalf of a government entity, the
+following applies:
+
+For civilian agencies: The Software is "commercial computer software" and
+"commercial computer software documentation" as defined in FAR 12.212.
+
+For defense agencies: The Software is "commercial computer software" and
+"commercial computer software documentation" as defined in DFARS 227.7202.
+
+Government rights in the Software are limited to those expressly granted in
+this license agreement.
+
+================================================================================
+WARRANTY DISCLAIMER
+================================================================================
+
+THE SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+The Proprietor does not warrant that:
+- The Software will meet your requirements
+- Operation will be uninterrupted or error-free
+- Defects will be corrected
+- The Software is free from viruses or harmful components
+
+================================================================================
+LIMITATION OF LIABILITY
+================================================================================
+
+IN NO EVENT SHALL THE PROPRIETOR BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
+SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING LOSS OF PROFITS, DATA,
+OR USE, ARISING OUT OF OR RELATED TO THIS AGREEMENT OR THE SOFTWARE, EVEN IF
+ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+Maximum liability shall not exceed the amount paid for the license.
+
+================================================================================
+DATA PRIVACY
+================================================================================
+
+The Software processes PDF files locally on your computer. No data is
+transmitted to external servers. The Proprietor does not collect, store, or
+have access to your documents or converted data.
+
+================================================================================
+TERMINATION
+================================================================================
+
+This license is effective until terminated. Your rights will terminate
+automatically without notice if you fail to comply with any term. Upon
+termination, you must destroy all copies of the Software.
+
+================================================================================
+GOVERNING LAW
+================================================================================
+
+This Agreement shall be governed by and construed in accordance with the laws
+of India, without regard to conflict of law principles.
+
+================================================================================
+CONTACT INFORMATION
+================================================================================
+
+Proprietor: Sivaprakash A S
+Email: Sivaprakash.a.s@gmail.com
+
+For licensing inquiries, technical support, or legal questions, please contact
+the above email address.
+
+================================================================================
+ACKNOWLEDGMENT
+================================================================================
+
+BY USING THE SOFTWARE, YOU ACKNOWLEDGE THAT YOU HAVE READ THIS AGREEMENT,
+UNDERSTAND IT, AND AGREE TO BE BOUND BY ITS TERMS AND CONDITIONS.
+
+Last Updated: December 2025
+Version: 1.0.0
+"""
