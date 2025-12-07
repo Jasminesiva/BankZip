@@ -4,3 +4,5 @@ openpyxl
 pdfplumber
 cryptography
 pyinstaller
+Pillow>=10.0.0
+tkinterdnd2>=0.3.0
